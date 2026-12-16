@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>Neon Drift • Free Roam</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #060c1c;
+      color: #fff;
+      overflow: hidden;
+      font-family:
+        Helvetica Neue,
+        Arial,
+        sans-serif;
+    }
+    canvas {
+      display: block;
+    }
+    #atlas {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      text-shadow: 0 2px 10px #000;
+      background: linear-gradient(#04071888, transparent 18%, transparent 74%, #030817bb);
+    }
+    header,
+    footer {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 2px;
+    }
+    header {
+      top: 5%;
+    }
+    footer {
+      bottom: 5%;
+    }
+    b {
+      color: #68f9ff;
+    }
+    strong {
+      font-size: 25px;
+      letter-spacing: -1px;
+      font-style: italic;
+    }
+    #speed {
+      font:
+        bold italic 46px Helvetica,
+        Arial;
+      letter-spacing: -2px;
+    }
+    #load {
+      position: absolute;
+      top: 46%;
+      width: 100%;
+      text-align: center;
+      letter-spacing: 5px;
+    }
+    #keys {
+      line-height: 2;
+    }
+    #mini {
+      border-radius: 50%;
+      border: 2px solid #aaf9ff80;
+      background: #071327aa;
+    }
+    #stats {
+      font-variant-numeric: tabular-nums;
+    }
+
+    #meter {
+      position: relative;
+      width: clamp(150px, 23vh, 225px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 100%;
+      background: radial-gradient(#060c20cf 20%, #07132c99 60%, transparent 72%);
+    }
+    #dial {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+    #digits {
+      display: grid;
+      place-items: center;
+      gap: 3px;
+    }
+    #gear {
+      position: absolute;
+      bottom: 13%;
+      color: #91faff;
+      font-size: 17px;
+    }
+    #score {
+      text-align: right;
+      font-size: 12px;
+    }
+    #drift {
+      font-size: 23px;
+      margin-left: 10px;
+      font-style: italic;
+    }
+    #combo {
+      color: #ff9dcc;
+      position: absolute;
+      right: 0;
+      top: 36px;
+    }
+    #stats {
+      font-size: 10px;
+      color: #bdd5e9;
+    }
+    #mini {
+      width: clamp(106px, 17vh, 164px);
+      height: auto;
+    }
+    @media (max-width: 930px) {
+      #keys {
+        display: none;
+      }
+      header {
+        font-size: 9px;
+        letter-spacing: 1px;
+      }
+      strong {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <div id="hud" hidden>
+    <header>
+      <div>
+        <strong>NEON <b>DRIFT</b></strong
+        >　 /　 <span id="zone"></span>
+      </div>
+      <div><b id="camera"></b>　 <span id="stats"></span>　<span id="weatherName"></span><span id="soundName"></span></div>
+      <div id="score">
+        DRIFT <b id="drift">00000</b>
+        <div id="combo"></div>
+      </div>
+    </header>
+    <footer>
+      <div style="display: flex; align-items: center; gap: 22px">
+        <canvas id="mini" width="140" height="140"></canvas>
+        <div id="keys">
+          <b>WASD</b> DRIVE　 <b>SPACE</b> HANDBRAKE　 <b>C</b> CAMERA<br /><b>M</b> CITY MAP　
+          <b>1–3</b> DISTRICTS　 <b>4</b> YARD　 <b>R</b> RESET　 <b>H</b> HUD<br><b>ESC</b> GARAGE　 <b>T</b> TOUR　 <b>V</b> SOUND　 <b>B</b> WEATHER
+        </div>
+      </div>
+      <div id="meter">
+        <canvas id="dial" width="400" height="400"></canvas>
+        <div id="digits"><span id="speed">0</span><b>KM/H</b></div>
+        <span id="gear">N</span>
+      </div>
+    </footer>
+  </div>
+  <canvas id="atlas" hidden style="display: none"></canvas>
+  <style>
+#garage{position:absolute;inset:0;overflow:auto;background:linear-gradient(90deg,#050914fa 0%,#060a16ed 22%,#080c1aaa 36%,transparent 68%),linear-gradient(0deg,#030713b8,transparent 24%);font-size:14px}
+#garage[hidden]{display:none}
+#selection{width:clamp(300px,30vw,440px);margin-left:6vw;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:4vh 0}
+#garage h1{font:bold italic clamp(37px,4vw,62px)/1 Arial;letter-spacing:-.06em;margin:0 0 9px;white-space:nowrap}
+.eyebrow,#garage h2{font:700 11px Arial;letter-spacing:2.4px;color:#a5b4d1;text-transform:uppercase;margin:0}
+#garage h2{margin:clamp(15px,3.8vh,36px) 0 12px}
+button{cursor:pointer;font:inherit;color:#ecf6ff;border:1px solid #b6d7ff38;background:#0a1123c4;border-radius:7px;transition:background .18s,border-color .18s}
+button:hover,button:focus-visible{background:#27334a;border-color:#fff}
+#cars{display:grid;gap:6px}
+#cars button{display:flex;align-items:center;text-align:left;gap:14px;padding:0 17px;height:clamp(46px,7vh,65px)}
+#cars i{height:15px;width:26px;transform:skew(-20deg);background:var(--paint);box-shadow:0 0 18px color-mix(in srgb,var(--paint) 38%,transparent)}
+#cars button span{font-weight:700;font-size:17px;letter-spacing:-.4px}
+#cars small{margin-left:auto;color:#b9c7df;font-size:12px}
+#garage button[aria-pressed=true]{border-color:#65ecff;background:linear-gradient(100deg,#174056de,#101e35cc);color:white}
+#weather{display:flex;gap:5px}
+#weather button{flex:1;font-size:13px;height:39px}
+#go{background:#6ef6fc;color:#061126;font:bold 16px Arial;text-transform:uppercase;letter-spacing:1.7px;height:53px;margin:clamp(16px,4vh,40px) 0 12px}
+#go:hover{background:white}
+#other{display:flex;justify-content:space-between;gap:7px}
+#other button{font-size:13px;flex:1;height:40px}
+#caption{position:absolute;bottom:7%;right:6%;text-align:right}
+#model{font-size:clamp(36px,5vw,76px);letter-spacing:-.05em;font-weight:800;font-style:italic;text-shadow:0 2px 16px #071224}
+#fade{position:absolute;inset:0;background:#010309;pointer-events:none;opacity:0}
+@media(max-width:760px){#caption{display:none}#selection{margin-left:4vw;width:270px}#cars small{font-size:10px}}
+</style>
+<section id="garage" hidden>
+ <section id="selection">
+ <h1>NEON <b>DRIFT</b></h1><p class="eyebrow">Free roam　 /　Night drive</p>
+ <h2>Choose your car</h2><div id="cars"></div>
+ <h2>Weather</h2><div id="weather"></div>
+ <button id="go">Start drive　 →</button>
+ <div id="other"><button id="tourBtn">T　City tour</button><button id="muteBtn">V　Sound on</button></div>
+ </section>
+ <div id="caption"><div id="model"></div><p id="paint" class="eyebrow"></p></div>
+</section>
+<div id="fade"></div>
+<div id="load">ASSEMBLING THE CITY</div>
+  <script type="module" src="city.js"></script>
+</html>
