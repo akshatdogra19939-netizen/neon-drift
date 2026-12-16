@@ -1,0 +1,7 @@
+.DS_Store
+*.zip
+*.blend*
+*.png
+!garage.png
+views/
+__pycache__/
